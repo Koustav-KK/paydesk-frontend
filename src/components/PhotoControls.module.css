@@ -1,0 +1,33 @@
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.danger {
+  color: var(--red);
+}
+
+.error {
+  margin-top: 6px;
+  color: var(--red);
+  font-size: 13px;
+}

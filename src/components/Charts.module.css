@@ -1,0 +1,103 @@
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 2px 0 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.2s;
+}
+
+.dim {
+  opacity: 0.5;
+}
+
+.baseline {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.bar {
+  fill: var(--blue);
+  opacity: 0.35;
+}
+
+.barActive {
+  fill: var(--blue);
+}
+
+.value {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.axis {
+  fill: var(--text-muted);
+  font-size: 13px;
+}
+
+.readout {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.readout strong {
+  color: var(--text);
+}
+
+.roles {
+  display: grid;
+  gap: 16px;
+}
+
+.roleHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.count {
+  color: var(--text-muted);
+}
+
+.roleValue {
+  font-weight: 600;
+}
+
+.track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+}
