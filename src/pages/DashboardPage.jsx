@@ -17,6 +17,12 @@ function DashboardPage() {
 
   const key = `${year}-${month}`
 
+  // Switching to the current year must not leave a future month selected
+  function changeYear(next) {
+    setYear(next)
+    if (next === CURRENT_YEAR && month > CURRENT_MONTH) setMonth(CURRENT_MONTH)
+  }
+
   useEffect(() => {
     let ignore = false
 
@@ -54,7 +60,7 @@ function DashboardPage() {
               </option>
             ))}
           </select>
-          <select className={f.input} value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
+          <select className={f.input} value={year} onChange={(e) => changeYear(Number(e.target.value))} aria-label="Year">
             {YEARS.map((y) => (
               <option key={y} value={y}>{y}</option>
             ))}

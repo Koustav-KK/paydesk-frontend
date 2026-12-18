@@ -6,7 +6,7 @@ export const ROLE_LABELS = {
 }
 
 export function formatRupees(amount) {
-    return '₹' + Number(amount).toLocaleString('en-IN')
+    return '₹' + Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 }
 
 export function formatDate(isoDate) {

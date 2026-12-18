@@ -80,3 +80,14 @@
   background: var(--red-soft);
   color: var(--red);
 }
+
+@media (max-width: 600px) {
+  .table {
+    min-width: 0;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 8px;
+  }
+}

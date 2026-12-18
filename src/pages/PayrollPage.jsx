@@ -16,6 +16,12 @@ function PayrollPage() {
 
   const isFuture = year === CURRENT_YEAR && month > CURRENT_MONTH
 
+  // Switching to the current year must not leave a future month selected
+  function changeYear(next) {
+    setYear(next)
+    if (next === CURRENT_YEAR && month > CURRENT_MONTH) setMonth(CURRENT_MONTH)
+  }
+
   async function handleRun(event) {
     event.preventDefault()
     setRunning(true)
@@ -54,7 +60,7 @@ function PayrollPage() {
 
           <label className={f.field}>
             <span className={f.label}>Year</span>
-                        <select className={f.input} value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                        <select className={f.input} value={year} onChange={(e) => changeYear(Number(e.target.value))}>
               {YEARS.map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
@@ -97,8 +103,8 @@ function PayrollPage() {
                     <tr>
                       <th>ID</th>
                       <th>Name</th>
-                      <th>Basic salary</th>
-                      <th>Bonus</th>
+                      <th className="hide-sm">Basic salary</th>
+                      <th className="hide-sm">Bonus</th>
                       <th>Net salary</th>
                     </tr>
                   </thead>
@@ -111,8 +117,8 @@ function PayrollPage() {
                             {r.employee.name}
                           </Link>
                         </td>
-                        <td>{formatRupees(r.baseSalary)}</td>
-                        <td>{formatRupees(r.calculatedSalary - r.baseSalary)}</td>
+                        <td className="hide-sm">{formatRupees(r.baseSalary)}</td>
+                        <td className="hide-sm">{formatRupees(r.calculatedSalary - r.baseSalary)}</td>
                         <td className={styles.net}>{formatRupees(r.calculatedSalary)}</td>
                       </tr>
                     ))}

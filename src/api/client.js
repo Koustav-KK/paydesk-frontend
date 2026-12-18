@@ -1,5 +1,7 @@
 import { TOKEN_KEY } from '../auth/storage.js'
 
+export const NETWORK_ERROR = 'Cannot reach the server. Check your connection and try again.'
+
 export class ApiError extends Error { 
     constructor(status, message) {
         super(message)
@@ -31,7 +33,7 @@ export async function apiRequest(path, { method = 'GET' , body} = {}) {
                 body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
             })
     } catch {
-        throw new ApiError(0, 'Cannot reach the server. Is Spring Boot running?')
+        throw new ApiError(0, NETWORK_ERROR)
     }
 
     if (response.status === 401 && token) {
@@ -69,7 +71,7 @@ export async function apiDownload(path) {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
   } catch {
-    throw new ApiError(0, 'Cannot reach the server. Is Spring Boot running?')
+    throw new ApiError(0, NETWORK_ERROR)
   }
 
   if (response.status === 401 && token) {

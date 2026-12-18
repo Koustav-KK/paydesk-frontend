@@ -2,6 +2,7 @@ import { useState } from 'react'
 import styles from './LoginPage.module.css'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { Eye, EyeOff } from 'lucide-react'
+import { NETWORK_ERROR } from '../api/client.js'
 
 function LoginPage() {
   const { login } = useAuth()
@@ -10,17 +11,21 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [slow, setSlow] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     setLoading(true)
+    setSlow(false)
+    // The server sleeps when idle; tell the user if waking it takes a while
+    const slowTimer = setTimeout(() => setSlow(true), 4000)
 
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: username.trim(), password }),
       })
 
       if (!response.ok) {
@@ -32,9 +37,11 @@ function LoginPage() {
       const token = await response.text()
       login(token) 
     } catch {
-      setError('Cannot reach the server. Is Spring Boot running?')
+      setError(NETWORK_ERROR)
     } finally {
+      clearTimeout(slowTimer)
       setLoading(false)
+      setSlow(false)
     }
   }
 
@@ -85,6 +92,12 @@ function LoginPage() {
           <button className={styles.button} type="submit" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
+
+          {slow && (
+            <p className={styles.slow} role="status">
+              Waking up the server. The first sign-in after a quiet period can take up to a minute.
+            </p>
+          )}
         </form>
       </div>
     </main>

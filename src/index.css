@@ -46,3 +46,25 @@ input,
 select{
   font:inherit;
 }
+
+/* Hide less important table columns on phones */
+@media (max-width: 600px) {
+  .hide-sm {
+    display: none !important;
+  }
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it) */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* iPhones zoom into inputs smaller than 16px; keep them at 16px on phones */
+@media (max-width: 600px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

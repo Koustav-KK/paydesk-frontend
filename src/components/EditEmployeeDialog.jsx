@@ -31,6 +31,7 @@ function EditEmployeeDialog({ employee, onClose, onSaved }) {
   async function handleSubmit(event) {
     event.preventDefault()
     setSaving(true)
+    setError('')
 
     try {
        const body = {

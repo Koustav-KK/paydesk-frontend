@@ -41,7 +41,9 @@ function EmployeesPage() {
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Employees</h1>
-          <p className={styles.subtitle}>Manage all employees</p>
+          <p className={styles.subtitle}>
+            {loading ? 'Manage all employees' : `${employees.length} active ${employees.length === 1 ? 'employee' : 'employees'}`}
+          </p>
         </div>
         <Link to="/employees/new" className={styles.addButton}>+ Add employee</Link>
       </div>
@@ -87,10 +89,10 @@ function EmployeesPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>ID</th>
+                  <th className="hide-sm">ID</th>
                   <th>Name</th>
-                  <th>Role</th>
-                  <th>Department</th>
+                  <th className="hide-sm">Role</th>
+                  <th className="hide-sm">Department</th>
                   <th>Salary</th>
                   <th className={styles.actionsHead}>Actions</th> 
                 </tr>
@@ -102,7 +104,7 @@ function EmployeesPage() {
                     className={styles.row}
                     onClick={() => navigate(`/employees/${emp.id}`)}
                   >
-                    <td>{emp.id}</td>
+                    <td className="hide-sm">{emp.id}</td>
                     <td>
                       <div className={styles.nameCell}>
                         <Avatar employee={emp} size={32} />
@@ -115,8 +117,8 @@ function EmployeesPage() {
                         </Link>
                       </div>
                     </td>
-                    <td>{ROLE_LABELS[emp.type] ?? emp.type}</td>
-                    <td>{emp.department ?? '—'}</td>
+                    <td className="hide-sm">{ROLE_LABELS[emp.type] ?? emp.type}</td>
+                    <td className="hide-sm">{emp.department ?? '—'}</td>
                     <td>{formatRupees(emp.calculatedSalary)}</td>
 
                     
@@ -124,7 +126,7 @@ function EmployeesPage() {
                       <div className={styles.actionGroup}>
                         <Link
                           to={`/employees/${emp.id}`}
-                          className={styles.iconButton}
+                          className={`${styles.iconButton} hide-sm`}
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`View ${emp.name}`}
                           title="View"
@@ -191,4 +193,4 @@ function EmployeesPage() {
   )
 }
 
-export default EmployeesPage
+export default EmployeesPage

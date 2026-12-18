@@ -26,6 +26,7 @@ function RaiseDialog({employee, onClose, onSaved})
 
     event.preventDefault()
     setSaving(true)
+    setError('')
 
     try {
         const updated = await apiRequest(`/employees/${employee.id}/raise`, {

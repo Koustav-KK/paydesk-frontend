@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import styles from './AppLayout.module.css'
 import { useEffect, useState } from 'react'
@@ -15,11 +15,21 @@ const ADMIN_LINKS = [
 
 const EMPLOYEE_LINKS = [{ to: '/my-pay', label: 'My pay', icon: ReceiptText }]
 
+const PAGE_TITLES = [
+  ['/dashboard', 'Dashboard'],
+  ['/employees/new', 'Add employee'],
+  ['/employees/', 'Employee details'],
+  ['/employees', 'Employees'],
+  ['/payroll', 'Payroll'],
+  ['/my-pay', 'My pay'],
+]
+
 function AppLayout() 
 {
     const { session, logout } = useAuth()
     const [menuOpen, setMenuOpen] = useState(false)
     const navigate = useNavigate()
+    const location = useLocation()
 
     const [me, setMe] = useState(null)
     const [meVersion, setMeVersion] = useState(0)
@@ -40,6 +50,22 @@ function AppLayout()
     window.addEventListener(PHOTO_CHANGED, load)
     return () => window.removeEventListener(PHOTO_CHANGED, load)
   }, [session.role])
+
+  // Browser tab title follows the current page
+  useEffect(() => {
+    const page = PAGE_TITLES.find(([prefix]) => location.pathname.startsWith(prefix))
+    document.title = page ? `${page[1]} · Paydesk` : 'Paydesk'
+  }, [location.pathname])
+
+  // Esc closes the mobile menu
+  useEffect(() => {
+    if (!menuOpen) return
+    function onKey(event) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   function handleLogout() {
     navigate('/', { replace: true })
@@ -82,12 +108,12 @@ function AppLayout()
                         onClick={() => setMenuOpen(true)}
                         aria-label="Open menu"
                         >
-                            ☰
+                            <Menu size={22} />
                         </button>
 
                         <div className={styles.user}>
                                                         {me ? (
-                              <Avatar employee={me} size={36} />
+                              <Avatar employee={me} size={36} version={meVersion} />
                             ) : (
                               <span className={styles.avatar}>{session.username[0].toUpperCase()}</span>
                             )}

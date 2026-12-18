@@ -192,3 +192,14 @@
     flex: 1 1 140px;
   }
 }
+
+@media (max-width: 600px) {
+  .table {
+    min-width: 0;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 8px;
+  }
+}

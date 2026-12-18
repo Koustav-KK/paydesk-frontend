@@ -27,7 +27,9 @@ function PayrollHistory({ employeeId, employeeName }) {
       const slug = employeeName.trim().toLowerCase().replace(/\s+/g, '-')
       link.href = url
       link.download = `payslip-${slug}-${record.year}-${String(record.month).padStart(2, '0')}.pdf`
+      document.body.appendChild(link)
       link.click()
+      link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
       setDownloadError(err.message)
@@ -52,10 +54,10 @@ function PayrollHistory({ employeeId, employeeName }) {
             <tr>
               <th>Month</th>
               <th>Year</th>
-              <th>Basic salary</th>
-              <th>Bonus</th>
+              <th className="hide-sm">Basic salary</th>
+              <th className="hide-sm">Bonus</th>
               <th>Net salary</th>
-              <th>Status</th>
+              <th className="hide-sm">Status</th>
               <th className={styles.center}>Action</th>
             </tr>
           </thead>
@@ -64,10 +66,10 @@ function PayrollHistory({ employeeId, employeeName }) {
               <tr key={r.id}>
                 <td>{formatMonth(r.month)}</td>
                 <td>{r.year}</td>
-                <td>{formatRupees(r.baseSalary)}</td>
-                <td>{formatRupees(r.calculatedSalary - r.baseSalary)}</td>
+                <td className="hide-sm">{formatRupees(r.baseSalary)}</td>
+                <td className="hide-sm">{formatRupees(r.calculatedSalary - r.baseSalary)}</td>
                 <td className={styles.net}>{formatRupees(r.calculatedSalary)}</td>
-                <td><span className={styles.badge}>Paid</span></td>
+                <td className="hide-sm"><span className={styles.badge}>Paid</span></td>
                 <td className={styles.center}>
                   <button
                     type="button"
@@ -89,4 +91,4 @@ function PayrollHistory({ employeeId, employeeName }) {
   )
 }
 
-export default PayrollHistory
+export default PayrollHistory
