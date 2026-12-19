@@ -3,6 +3,7 @@ import Dialog from './Dialog.jsx'
 import PasswordField from './PasswordField.jsx'
 import { apiRequest } from '../api/client.js'
 import f from './form.module.css'
+import { useAuth } from '../auth/AuthContext.jsx'
 
 function ChangePasswordDialog({ onClose }) {
   const [current, setCurrent] = useState('')
@@ -11,6 +12,7 @@ function ChangePasswordDialog({ onClose }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
+  const { logout } = useAuth()
 
   function edit(setter) {
     return (value) => {
@@ -39,11 +41,13 @@ function ChangePasswordDialog({ onClose }) {
   }
   if (done) {
     return (
-      <Dialog title="Password changed" onClose={onClose}>
-        <p className={f.success}>Your password has been changed. Use the new one next time you sign in.</p>
+      <Dialog title="Password changed" onClose={logout}>
+        <p className={f.success}>
+          Your password has been changed. Please sign in again with your new password.
+        </p>
         <div className={f.actions}>
-          <button type="button" className={f.primary} onClick={onClose}>
-            Done
+          <button type="button" className={f.primary} onClick={logout}>
+            Sign in again
           </button>
         </div>
       </Dialog>
