@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
-import { KeyRound } from 'lucide-react'
 import { apiRequest } from '../api/client.js'
 import { ROLE_LABELS, formatRupees, formatDate } from '../lib/format.js'
 import EditEmployeeDialog from '../components/EditEmployeeDialog.jsx'
@@ -11,6 +10,8 @@ import PayrollHistory from '../components/PayrollHistory.jsx'
 import Avatar from '../components/Avatar.jsx'
 import PhotoControls from '../components/PhotoControls.jsx'
 import styles from './EmployeeDetailsPage.module.css'
+import { KeyRound, LockKeyhole } from 'lucide-react'
+import ResetPasswordDialog from '../components/ResetPasswordDialog.jsx'
 
 function EmployeeDetailsPage() {
   const { id } = useParams()
@@ -32,7 +33,9 @@ function EmployeeDetailsPage() {
   if (error) {
     return (
       <div>
-        <Link to="/employees" className={styles.back}>← Back to employees</Link>
+        <Link to="/employees" className={styles.back}>
+          ← Back to employees
+        </Link>
         <p className={styles.error}>{error}</p>
       </div>
     )
@@ -59,7 +62,9 @@ function EmployeeDetailsPage() {
 
   return (
     <div>
-      <Link to="/employees" className={styles.back}>← Back to employees</Link>
+      <Link to="/employees" className={styles.back}>
+        ← Back to employees
+      </Link>
 
       <div className={styles.headerRow}>
         <h1 className={styles.title}>Employee details</h1>
@@ -72,6 +77,9 @@ function EmployeeDetailsPage() {
           </button>
           <button type="button" className={styles.secondaryButton} onClick={() => setDialog('login')}>
             <KeyRound size={16} /> Create login
+          </button>
+          <button type="button" className={styles.secondaryButton} onClick={() => setDialog('reset')}>
+            <LockKeyhole size={16} /> Reset password
           </button>
           <button type="button" className={styles.editButton} onClick={() => setDialog('edit')}>
             ✎ Edit
@@ -196,11 +204,10 @@ function EmployeeDetailsPage() {
         />
       )}
 
-      {dialog === 'login' && (
-        <CreateLoginDialog employee={employee} onClose={() => setDialog(null)} />
-      )}
+      {dialog === 'login' && <CreateLoginDialog employee={employee} onClose={() => setDialog(null)} />}
+
+      {dialog === 'reset' && <ResetPasswordDialog employee={employee} onClose={() => setDialog(null)} />}
     </div>
   )
 }
-
 export default EmployeeDetailsPage

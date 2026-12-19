@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../api/client.js'
 import Avatar from './Avatar.jsx'
 import { PHOTO_CHANGED } from './PhotoControls.jsx'
-import { LayoutDashboard, Users, Wallet, ReceiptText, LogOut, Menu } from 'lucide-react'
+import { LayoutDashboard, Users, Wallet, ReceiptText, LogOut, Menu, KeyRound } from 'lucide-react'
+import ChangePasswordDialog from './ChangePasswordDialog.jsx'
 
 const ADMIN_LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,15 +25,15 @@ const PAGE_TITLES = [
   ['/my-pay', 'My pay'],
 ]
 
-function AppLayout() 
-{
-    const { session, logout } = useAuth()
-    const [menuOpen, setMenuOpen] = useState(false)
-    const navigate = useNavigate()
-    const location = useLocation()
+function AppLayout() {
+  const { session, logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
 
-    const [me, setMe] = useState(null)
-    const [meVersion, setMeVersion] = useState(0)
+  const [me, setMe] = useState(null)
+  const [meVersion, setMeVersion] = useState(0)
 
   useEffect(() => {
     if (session.role !== 'EMPLOYEE') return
@@ -71,14 +72,14 @@ function AppLayout()
     navigate('/', { replace: true })
     logout()
   }
-    const links = session.role === 'ADMIN' ? ADMIN_LINKS : EMPLOYEE_LINKS 
+  const links = session.role === 'ADMIN' ? ADMIN_LINKS : EMPLOYEE_LINKS
 
-    return(
-        <div className={styles.shell}>
-            <aside className={`${styles.sidebar} ${menuOpen ? styles.open : ''}`}>
-                <div className={styles.brand}>Paydesk</div>
+  return (
+    <div className={styles.shell}>
+      <aside className={`${styles.sidebar} ${menuOpen ? styles.open : ''}`}>
+        <div className={styles.brand}>Paydesk</div>
 
-                <nav className={styles.nav}>
+        <nav className={styles.nav}>
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -90,46 +91,54 @@ function AppLayout()
               {label}
             </NavLink>
           ))}
-                </nav>
+        </nav>
 
-                        <button className={styles.logout} onClick={handleLogout}>
-          <LogOut size={18} />
-          Log out
-        </button>
-            </aside>
-
-            {menuOpen && (
-                <div className={styles.backdrop} onClick={() => setMenuOpen(false)} />
-            )}
-            <div className={styles.main}>
-                <header className={styles.topbar}>
-                    <button
-                        className={styles.menuButton}
-                        onClick={() => setMenuOpen(true)}
-                        aria-label="Open menu"
-                        >
-                            <Menu size={22} />
-                        </button>
-
-                        <div className={styles.user}>
-                                                        {me ? (
-                              <Avatar employee={me} size={36} version={meVersion} />
-                            ) : (
-                              <span className={styles.avatar}>{session.username[0].toUpperCase()}</span>
-                            )}
-                            <div>
-                                <div className={styles.userName}>{me?.name ?? session.username}</div>
-                                    <div className={styles.userRole}>{session.role}</div>
-                                </div>
-                             </div>
-                </header>
-
-                <main className={styles.content}>
-                    <Outlet />
-                </main>
-            </div>
+        <div className={styles.sidebarFooter}>
+          <button
+            className={styles.logout}
+            onClick={() => {
+              setMenuOpen(false)
+              setPasswordOpen(true)
+            }}
+          >
+            <KeyRound size={18} />
+            Change password
+          </button>
+          <button className={styles.logout} onClick={handleLogout}>
+            <LogOut size={18} />
+            Log out
+          </button>
         </div>
-    )
+      </aside>
+
+      {menuOpen && <div className={styles.backdrop} onClick={() => setMenuOpen(false)} />}
+      <div className={styles.main}>
+        <header className={styles.topbar}>
+          <button className={styles.menuButton} onClick={() => setMenuOpen(true)} aria-label="Open menu">
+            <Menu size={22} />
+          </button>
+
+          <div className={styles.user}>
+            {me ? (
+              <Avatar employee={me} size={36} version={meVersion} />
+            ) : (
+              <span className={styles.avatar}>{session.username[0].toUpperCase()}</span>
+            )}
+            <div>
+              <div className={styles.userName}>{me?.name ?? session.username}</div>
+              <div className={styles.userRole}>{session.role}</div>
+            </div>
+          </div>
+        </header>
+
+        <main className={styles.content}>
+          <Outlet />
+        </main>
+      </div>
+
+      {passwordOpen && <ChangePasswordDialog onClose={() => setPasswordOpen(false)} />}
+    </div>
+  )
 }
 
 export default AppLayout
