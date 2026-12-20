@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
+import { KeyRound, LockKeyhole } from 'lucide-react'
 import { apiRequest } from '../api/client.js'
-import { ROLE_LABELS, formatRupees, formatDate } from '../lib/format.js'
+import { ROLE_LABELS, formatRupees, formatDate, formatDateTime, timeAgo } from '../lib/format.js'
 import EditEmployeeDialog from '../components/EditEmployeeDialog.jsx'
 import RaiseDialog from '../components/RaiseDialog.jsx'
 import RemoveEmployeeDialog from '../components/RemoveEmployeeDialog.jsx'
 import CreateLoginDialog from '../components/CreateLoginDialog.jsx'
+import ResetPasswordDialog from '../components/ResetPasswordDialog.jsx'
 import PayrollHistory from '../components/PayrollHistory.jsx'
 import Avatar from '../components/Avatar.jsx'
 import PhotoControls from '../components/PhotoControls.jsx'
 import styles from './EmployeeDetailsPage.module.css'
-import { KeyRound, LockKeyhole } from 'lucide-react'
-import ResetPasswordDialog from '../components/ResetPasswordDialog.jsx'
 
 function EmployeeDetailsPage() {
   const { id } = useParams()
@@ -21,6 +21,7 @@ function EmployeeDetailsPage() {
   const [dialog, setDialog] = useState(null)
   const [tab, setTab] = useState('overview')
   const [photoVersion, setPhotoVersion] = useState(0)
+  const [login, setLogin] = useState(null)
 
   useEffect(() => {
     apiRequest(`/employees/${id}`)
@@ -29,6 +30,16 @@ function EmployeeDetailsPage() {
         setError(err.status === 404 ? 'This employee does not exist or has been removed.' : err.message)
       )
   }, [id])
+
+  const loadLogin = useCallback(() => {
+    apiRequest(`/admin/users/employee/${id}`)
+      .then(setLogin)
+      .catch(() => setLogin(null))
+  }, [id])
+
+  useEffect(() => {
+    loadLogin()
+  }, [loadLogin])
 
   if (error) {
     return (
@@ -75,12 +86,16 @@ function EmployeeDetailsPage() {
           <button type="button" className={styles.secondaryButton} onClick={() => setDialog('raise')}>
             ₹ Give raise
           </button>
-          <button type="button" className={styles.secondaryButton} onClick={() => setDialog('login')}>
-            <KeyRound size={16} /> Create login
-          </button>
-          <button type="button" className={styles.secondaryButton} onClick={() => setDialog('reset')}>
-            <LockKeyhole size={16} /> Reset password
-          </button>
+          {login && !login.hasLogin && (
+            <button type="button" className={styles.secondaryButton} onClick={() => setDialog('login')}>
+              <KeyRound size={16} /> Create login
+            </button>
+          )}
+          {login?.hasLogin && (
+            <button type="button" className={styles.secondaryButton} onClick={() => setDialog('reset')}>
+              <LockKeyhole size={16} /> Reset password
+            </button>
+          )}
           <button type="button" className={styles.editButton} onClick={() => setDialog('edit')}>
             ✎ Edit
           </button>
@@ -139,6 +154,16 @@ function EmployeeDetailsPage() {
               <dd>{employee.department ?? '—'}</dd>
               <dt>Joining date</dt>
               <dd>{formatDate(employee.joiningDate)}</dd>
+              <dt>Login</dt>
+              <dd>{login === null ? '—' : login.hasLogin ? login.username : 'No login yet'}</dd>
+              {login?.hasLogin && (
+                <>
+                  <dt>Last login</dt>
+                  <dd>{formatDateTime(login.lastLoginAt)}</dd>
+                  <dt>Last seen</dt>
+                  <dd>{timeAgo(login.lastSeenAt)}</dd>
+                </>
+              )}
             </dl>
           </section>
 
@@ -204,10 +229,19 @@ function EmployeeDetailsPage() {
         />
       )}
 
-      {dialog === 'login' && <CreateLoginDialog employee={employee} onClose={() => setDialog(null)} />}
+      {dialog === 'login' && (
+        <CreateLoginDialog
+          employee={employee}
+          onClose={() => {
+            setDialog(null)
+            loadLogin()
+          }}
+        />
+      )}
 
       {dialog === 'reset' && <ResetPasswordDialog employee={employee} onClose={() => setDialog(null)} />}
     </div>
   )
 }
+
 export default EmployeeDetailsPage

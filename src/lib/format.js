@@ -38,3 +38,26 @@ export function formatCompactRupees(amount)
   if (n >= 1000) return `₹${(n / 1000).toFixed(1)}K`
   return `₹${n}`
 }
+
+export function formatDateTime(iso) {
+    if (!iso) return '—'
+    return new Date(iso).toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    })
+}
+
+export function timeAgo(iso) {
+    if (!iso) return 'Never'
+    const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+    if (minutes < 5) return 'Active now'
+    if (minutes < 60) return `${minutes} min ago`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${hours} h ago`
+    const days = Math.floor(hours / 24)
+    if (days < 7) return days === 1 ? 'Yesterday' : `${days} days ago`
+    return formatDateTime(iso)
+}

@@ -5,13 +5,14 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../api/client.js'
 import Avatar from './Avatar.jsx'
 import { PHOTO_CHANGED } from './PhotoControls.jsx'
-import { LayoutDashboard, Users, Wallet, ReceiptText, LogOut, Menu, KeyRound } from 'lucide-react'
 import ChangePasswordDialog from './ChangePasswordDialog.jsx'
+import { LayoutDashboard, Users, Wallet, ReceiptText, LogOut, Menu, KeyRound, History } from 'lucide-react'
 
 const ADMIN_LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/employees', label: 'Employees', icon: Users },
   { to: '/payroll', label: 'Payroll', icon: Wallet },
+  { to: '/activity', label: 'Activity', icon: History },
 ]
 
 const EMPLOYEE_LINKS = [{ to: '/my-pay', label: 'My pay', icon: ReceiptText }]
@@ -23,6 +24,7 @@ const PAGE_TITLES = [
   ['/employees', 'Employees'],
   ['/payroll', 'Payroll'],
   ['/my-pay', 'My pay'],
+  ['/activity', 'Activity'],
 ]
 
 function AppLayout() {
