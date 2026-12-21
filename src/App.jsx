@@ -27,7 +27,7 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            <RequireRole role="ADMIN">
+            <RequireRole permission="viewDashboard">
               <DashboardPage />
             </RequireRole>
           }
@@ -35,7 +35,7 @@ function App() {
         <Route
           path="/employees"
           element={
-            <RequireRole role="ADMIN">
+            <RequireRole permission="viewEmployees">
               <EmployeesPage />
             </RequireRole>
           }
@@ -43,7 +43,7 @@ function App() {
         <Route
           path="/employees/new"
           element={
-            <RequireRole role="ADMIN">
+            <RequireRole permission="manageEmployees">
               <NewEmployeePage />
             </RequireRole>
           }
@@ -51,31 +51,31 @@ function App() {
         <Route
           path="/employees/:id"
           element={
-            <RequireRole role="ADMIN">
+            <RequireRole permission="viewEmployees">
               <EmployeeDetailsPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/activity"
-          element={
-            <RequireRole role="ADMIN">
-              <ActivityPage />
             </RequireRole>
           }
         />
         <Route
           path="/payroll"
           element={
-            <RequireRole role="ADMIN">
+            <RequireRole permission="runPayroll">
               <PayrollPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/activity"
+          element={
+            <RequireRole permission="viewActivity">
+              <ActivityPage />
             </RequireRole>
           }
         />
         <Route
           path="/my-pay"
           element={
-            <RequireRole role="EMPLOYEE">
+            <RequireRole permission="viewOwnPay">
               <MyPayPage />
             </RequireRole>
           }

@@ -3,6 +3,9 @@ import { Link, useParams, useNavigate } from 'react-router'
 import { KeyRound, LockKeyhole } from 'lucide-react'
 import { apiRequest } from '../api/client.js'
 import { ROLE_LABELS, formatRupees, formatDate, formatDateTime, timeAgo } from '../lib/format.js'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { can } from '../auth/roles.js'
+import RoleAccess from '../components/RoleAccess.jsx'
 import EditEmployeeDialog from '../components/EditEmployeeDialog.jsx'
 import RaiseDialog from '../components/RaiseDialog.jsx'
 import RemoveEmployeeDialog from '../components/RemoveEmployeeDialog.jsx'
@@ -22,6 +25,12 @@ function EmployeeDetailsPage() {
   const [tab, setTab] = useState('overview')
   const [photoVersion, setPhotoVersion] = useState(0)
   const [login, setLogin] = useState(null)
+  const [roleMessage, setRoleMessage] = useState('')
+
+  const { session } = useAuth()
+  const canManage = can(session.role, 'manageEmployees')
+  const canLogins = can(session.role, 'manageLogins')
+  const canAssign = can(session.role, 'assignRoles')
 
   useEffect(() => {
     apiRequest(`/employees/${id}`)
@@ -32,14 +41,22 @@ function EmployeeDetailsPage() {
   }, [id])
 
   const loadLogin = useCallback(() => {
+    if (!canLogins) return
     apiRequest(`/admin/users/employee/${id}`)
       .then(setLogin)
       .catch(() => setLogin(null))
-  }, [id])
+  }, [id, canLogins])
 
   useEffect(() => {
     loadLogin()
   }, [loadLogin])
+
+  async function changeRole(role) {
+    setRoleMessage('')
+    await apiRequest(`/admin/users/employee/${id}/role`, { method: 'PUT', body: { role } })
+    setRoleMessage(`Saved. ${login.username} must sign in again to get the new access.`)
+    loadLogin()
+  }
 
   if (error) {
     return (
@@ -55,6 +72,9 @@ function EmployeeDetailsPage() {
   if (!employee) {
     return <p className={styles.message}>Loading employee...</p>
   }
+
+  // HR may only reset plain employee logins; admin may reset anyone
+  const canReset = canLogins && login?.hasLogin && (session.role === 'ADMIN' || login.role === 'EMPLOYEE')
 
   const allowance = Number(employee.calculatedSalary) - Number(employee.baseSalary)
 
@@ -80,25 +100,31 @@ function EmployeeDetailsPage() {
       <div className={styles.headerRow}>
         <h1 className={styles.title}>Employee details</h1>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.dangerButton} onClick={() => setDialog('remove')}>
-            Remove
-          </button>
-          <button type="button" className={styles.secondaryButton} onClick={() => setDialog('raise')}>
-            ₹ Give raise
-          </button>
-          {login && !login.hasLogin && (
+          {canManage && (
+            <>
+              <button type="button" className={styles.dangerButton} onClick={() => setDialog('remove')}>
+                Remove
+              </button>
+              <button type="button" className={styles.secondaryButton} onClick={() => setDialog('raise')}>
+                ₹ Give raise
+              </button>
+            </>
+          )}
+          {canLogins && login && !login.hasLogin && (
             <button type="button" className={styles.secondaryButton} onClick={() => setDialog('login')}>
               <KeyRound size={16} /> Create login
             </button>
           )}
-          {login?.hasLogin && (
+          {canReset && (
             <button type="button" className={styles.secondaryButton} onClick={() => setDialog('reset')}>
               <LockKeyhole size={16} /> Reset password
             </button>
           )}
-          <button type="button" className={styles.editButton} onClick={() => setDialog('edit')}>
-            ✎ Edit
-          </button>
+          {canManage && (
+            <button type="button" className={styles.editButton} onClick={() => setDialog('edit')}>
+              ✎ Edit
+            </button>
+          )}
         </div>
       </div>
 
@@ -131,13 +157,15 @@ function EmployeeDetailsPage() {
               <div>
                 <h2 className={styles.name}>{employee.name}</h2>
                 <p className={styles.role}>{employee.designation ?? ROLE_LABELS[employee.type]}</p>
-                <PhotoControls
-                  employee={employee}
-                  onChange={(updated) => {
-                    setEmployee(updated)
-                    setPhotoVersion((v) => v + 1)
-                  }}
-                />
+                {canManage && (
+                  <PhotoControls
+                    employee={employee}
+                    onChange={(updated) => {
+                      setEmployee(updated)
+                      setPhotoVersion((v) => v + 1)
+                    }}
+                  />
+                )}
               </div>
             </div>
 
@@ -154,10 +182,24 @@ function EmployeeDetailsPage() {
               <dd>{employee.department ?? '—'}</dd>
               <dt>Joining date</dt>
               <dd>{formatDate(employee.joiningDate)}</dd>
-              <dt>Login</dt>
-              <dd>{login === null ? '—' : login.hasLogin ? login.username : 'No login yet'}</dd>
-              {login?.hasLogin && (
+              {canLogins && (
                 <>
+                  <dt>Login</dt>
+                  <dd>{login === null ? '—' : login.hasLogin ? login.username : 'No login yet'}</dd>
+                </>
+              )}
+              {canLogins && login?.hasLogin && (
+                <>
+                  <dt>Access</dt>
+                  <dd>
+                    <RoleAccess
+                      username={login.username}
+                      role={login.role}
+                      canChange={canAssign}
+                      onChange={changeRole}
+                    />
+                    {roleMessage && <p className={styles.roleNote}>{roleMessage}</p>}
+                  </dd>
                   <dt>Last login</dt>
                   <dd>{formatDateTime(login.lastLoginAt)}</dd>
                   <dt>Last seen</dt>

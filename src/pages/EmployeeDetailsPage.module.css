@@ -36,6 +36,7 @@
   gap: 16px;
   margin-bottom: 24px;
 }
+
 .name {
   font-size: 18px;
   font-weight: 700;
@@ -227,6 +228,27 @@
   font-size: 13px;
 }
 
+.roleSelect {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.roleSelect:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.roleNote {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
 
 @media (max-width: 860px) {
   .grid {

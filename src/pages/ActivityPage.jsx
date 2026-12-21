@@ -16,6 +16,7 @@ const ACTIONS = {
   SALARY_RAISED: { label: 'Salary raised', tone: 'good' },
   PAYROLL_PROCESSED: { label: 'Payroll run', tone: 'neutral' },
   PHOTO_CHANGED: { label: 'Photo changed', tone: 'neutral' },
+  ROLE_CHANGED: { label: 'Role changed', tone: 'neutral' },
 }
 
 const PAGE_SIZE = 50

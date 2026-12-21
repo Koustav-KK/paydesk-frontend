@@ -6,16 +6,16 @@ import { apiRequest } from '../api/client.js'
 import Avatar from './Avatar.jsx'
 import { PHOTO_CHANGED } from './PhotoControls.jsx'
 import ChangePasswordDialog from './ChangePasswordDialog.jsx'
+import { can, ROLE_NAMES } from '../auth/roles.js'
 import { LayoutDashboard, Users, Wallet, ReceiptText, LogOut, Menu, KeyRound, History } from 'lucide-react'
 
-const ADMIN_LINKS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/employees', label: 'Employees', icon: Users },
-  { to: '/payroll', label: 'Payroll', icon: Wallet },
-  { to: '/activity', label: 'Activity', icon: History },
+const LINKS = [
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'viewDashboard' },
+  { to: '/employees', label: 'Employees', icon: Users, permission: 'viewEmployees' },
+  { to: '/payroll', label: 'Payroll', icon: Wallet, permission: 'runPayroll' },
+  { to: '/activity', label: 'Activity', icon: History, permission: 'viewActivity' },
+  { to: '/my-pay', label: 'My pay', icon: ReceiptText, permission: 'viewOwnPay' },
 ]
-
-const EMPLOYEE_LINKS = [{ to: '/my-pay', label: 'My pay', icon: ReceiptText }]
 
 const PAGE_TITLES = [
   ['/dashboard', 'Dashboard'],
@@ -38,7 +38,7 @@ function AppLayout() {
   const [meVersion, setMeVersion] = useState(0)
 
   useEffect(() => {
-    if (session.role !== 'EMPLOYEE') return
+    if (!can(session.role, 'viewOwnPay')) return
 
     function load() {
       apiRequest('/me')
@@ -74,7 +74,7 @@ function AppLayout() {
     navigate('/', { replace: true })
     logout()
   }
-  const links = session.role === 'ADMIN' ? ADMIN_LINKS : EMPLOYEE_LINKS
+  const links = LINKS.filter((link) => can(session.role, link.permission))
 
   return (
     <div className={styles.shell}>
@@ -128,7 +128,7 @@ function AppLayout() {
             )}
             <div>
               <div className={styles.userName}>{me?.name ?? session.username}</div>
-              <div className={styles.userRole}>{session.role}</div>
+              <div className={styles.userRole}>{ROLE_NAMES[session.role] ?? session.role}</div>
             </div>
           </div>
         </header>

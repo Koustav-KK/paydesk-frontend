@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { apiRequest } from '../api/client.js'
 import { ROLE_LABELS, formatRupees } from '../lib/format.js'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { can } from '../auth/roles.js'
 import EditEmployeeDialog from '../components/EditEmployeeDialog.jsx'
 import RemoveEmployeeDialog from '../components/RemoveEmployeeDialog.jsx'
 import styles from './EmployeesPage.module.css'
@@ -15,8 +17,10 @@ function EmployeesPage() {
   const [search, setSearch] = useState('')
   const [department, setDepartment] = useState('')
   const [role, setRole] = useState('')
-  const [dialog, setDialog] = useState(null) 
+  const [dialog, setDialog] = useState(null)
   const navigate = useNavigate()
+  const { session } = useAuth()
+  const canManage = can(session.role, 'manageEmployees')
 
   useEffect(() => {
     apiRequest('/employees')
@@ -42,10 +46,16 @@ function EmployeesPage() {
         <div>
           <h1 className={styles.title}>Employees</h1>
           <p className={styles.subtitle}>
-            {loading ? 'Manage all employees' : `${employees.length} active ${employees.length === 1 ? 'employee' : 'employees'}`}
+            {loading
+              ? 'Manage all employees'
+              : `${employees.length} active ${employees.length === 1 ? 'employee' : 'employees'}`}
           </p>
         </div>
-        <Link to="/employees/new" className={styles.addButton}>+ Add employee</Link>
+        {canManage && (
+          <Link to="/employees/new" className={styles.addButton}>
+            + Add employee
+          </Link>
+        )}
       </div>
 
       <div className={styles.card}>
@@ -58,17 +68,25 @@ function EmployeesPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          <select className={styles.select} value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <select
+            className={styles.select}
+            value={department}
+            onChange={(e) => setDepartment(e.target.value)}
+          >
             <option value="">All departments</option>
             {departments.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>
+                {d}
+              </option>
             ))}
           </select>
 
           <select className={styles.select} value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="">All roles</option>
             {Object.entries(ROLE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
+              <option key={value} value={value}>
+                {label}
+              </option>
             ))}
           </select>
         </div>
@@ -76,9 +94,7 @@ function EmployeesPage() {
         {loading && <p className={styles.message}>Loading employees...</p>}
         {error && <p className={styles.error}>{error}</p>}
 
-        {!loading && !error && employees.length === 0 && (
-          <p className={styles.message}>No employees yet.</p>
-        )}
+        {!loading && !error && employees.length === 0 && <p className={styles.message}>No employees yet.</p>}
 
         {!loading && !error && employees.length > 0 && visible.length === 0 && (
           <p className={styles.message}>No employees match your search or filters.</p>
@@ -94,16 +110,12 @@ function EmployeesPage() {
                   <th className="hide-sm">Role</th>
                   <th className="hide-sm">Department</th>
                   <th>Salary</th>
-                  <th className={styles.actionsHead}>Actions</th> 
+                  <th className={styles.actionsHead}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {visible.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className={styles.row}
-                    onClick={() => navigate(`/employees/${emp.id}`)}
-                  >
+                  <tr key={emp.id} className={styles.row} onClick={() => navigate(`/employees/${emp.id}`)}>
                     <td className="hide-sm">{emp.id}</td>
                     <td>
                       <div className={styles.nameCell}>
@@ -121,7 +133,6 @@ function EmployeesPage() {
                     <td className="hide-sm">{emp.department ?? '—'}</td>
                     <td>{formatRupees(emp.calculatedSalary)}</td>
 
-                    
                     <td className={styles.actions}>
                       <div className={styles.actionGroup}>
                         <Link
@@ -133,30 +144,34 @@ function EmployeesPage() {
                         >
                           <Eye size={16} />
                         </Link>
-                        <button
-                          type="button"
-                          className={styles.iconButton}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setDialog({ type: 'edit', employee: emp })
-                          }}
-                          aria-label={`Edit ${emp.name}`}
-                          title="Edit"
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.iconButton} ${styles.iconDanger}`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setDialog({ type: 'remove', employee: emp })
-                          }}
-                          aria-label={`Remove ${emp.name}`}
-                          title="Remove"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        {canManage && (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.iconButton}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setDialog({ type: 'edit', employee: emp })
+                              }}
+                              aria-label={`Edit ${emp.name}`}
+                              title="Edit"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              className={`${styles.iconButton} ${styles.iconDanger}`}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setDialog({ type: 'remove', employee: emp })
+                              }}
+                              aria-label={`Remove ${emp.name}`}
+                              title="Remove"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -167,7 +182,6 @@ function EmployeesPage() {
         )}
       </div>
 
-      
       {dialog?.type === 'edit' && (
         <EditEmployeeDialog
           employee={dialog.employee}
@@ -193,4 +207,4 @@ function EmployeesPage() {
   )
 }
 
-export default EmployeesPage
+export default EmployeesPage

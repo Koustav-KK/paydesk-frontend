@@ -1,16 +1,14 @@
-import { Navigate } from "react-router";
-import { useAuth } from "./AuthContext";
-import { homePathFor} from "./roles";
+import { Navigate } from 'react-router'
+import { useAuth } from './AuthContext'
+import { can, homePathFor } from './roles'
 
-function RequireRole({ role, children})
-{
-    const { session } = useAuth()
+function RequireRole({ permission, children }) {
+  const { session } = useAuth()
 
-    if(session.role !== role)
-    {
-        return <Navigate to={homePathFor(session.role)} replace />
-    }
-    return children
+  if (!can(session.role, permission)) {
+    return <Navigate to={homePathFor(session.role)} replace />
+  }
+  return children
 }
 
 export default RequireRole
